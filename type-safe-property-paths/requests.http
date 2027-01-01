@@ -1,0 +1,41 @@
+# Manual tests for the type-safe-property-paths module.
+# Start Docker Desktop and the application first.
+# Works with the IntelliJ HTTP Client and the VS Code "REST Client" extension.
+
+@baseUrl = http://localhost:8080
+
+### Demo 1: default sort (last name)
+# Expected: Ben Salah, Durand, Trabelsi
+GET {{baseUrl}}/people
+
+### Demo 1: sort by first name
+# Expected: Ali, Marie, Sara
+GET {{baseUrl}}/people?sort=firstName
+
+### Demo 1 + 3: sort by a nested property (address.city)
+# Expected cities: Lyon, Sousse, Tunis
+GET {{baseUrl}}/people?sort=city
+
+### Demo 2: criteria query on last name
+# Expected: Marie Durand
+GET {{baseUrl}}/people/by-last-name?lastName=Durand
+
+### Demo 2: no match
+# Expected: []
+GET {{baseUrl}}/people/by-last-name?lastName=Unknown
+
+### Demo 3: criteria on a nested path (address.country.name)
+# Expected: Ali, Sara
+GET {{baseUrl}}/people/search?country=Tunisia
+
+### Demo 3: another country
+# Expected: Marie
+GET {{baseUrl}}/people/search?country=France
+
+### Safety: sort field outside the allowlist
+# Expected: 400 Bad Request
+GET {{baseUrl}}/people?sort=lastNme
+
+### Safety: missing required parameter
+# Expected: 400 Bad Request
+GET {{baseUrl}}/people/search
