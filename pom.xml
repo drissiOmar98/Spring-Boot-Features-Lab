@@ -16,5 +16,6 @@
   </properties>
   <modules>
     <module>type-safe-property-paths</module>
+    <module>lazy-jdbc-connections</module>
   </modules>
 </project>
