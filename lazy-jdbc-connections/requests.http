@@ -1,0 +1,26 @@
+# Manual tests for lazy-jdbc-connections. Start Docker Desktop and the app first.
+# Restart the app before comparing modes, so the "max" metric starts fresh.
+
+@baseUrl = http://localhost:8080
+
+### Health check
+GET {{baseUrl}}/actuator/health
+
+### 1. Slow call, then insert (about 2 s response in both modes)
+POST {{baseUrl}}/customers
+Content-Type: application/json
+
+{ "name": "Sara", "email": "sara@example.com" }
+
+### 2. Read the connection hold time, in seconds (look at MAX)
+# lazy: a few milliseconds expected. eager: about 2 seconds.
+GET {{baseUrl}}/actuator/metrics/hikaricp.connections.usage
+
+### 3. Query, slow call, insert: lazy does not help here
+POST {{baseUrl}}/customers/query-first
+Content-Type: application/json
+
+{ "name": "Ali", "email": "ali@example.com" }
+
+### 4. Read the metric again: MAX is now about 2 seconds
+GET {{baseUrl}}/actuator/metrics/hikaricp.connections.usage
